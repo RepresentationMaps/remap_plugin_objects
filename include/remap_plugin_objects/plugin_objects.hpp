@@ -92,6 +92,7 @@ private:
   // must be initialised here: pluginlib uses the default constructor,
   // which did not initialise it (garbage -> camera info never stored)
   bool camera_info_initialized_{false};
+  double forget_after_ = 10.0;
   std::string camera_optical_frame_;
   double fx_;
   double fy_;

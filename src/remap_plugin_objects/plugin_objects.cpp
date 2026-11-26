@@ -40,6 +40,12 @@ PluginObjects::~PluginObjects()
 
 void PluginObjects::initialize()
 {
+  auto descriptor = rcl_interfaces::msg::ParameterDescriptor{};
+  descriptor.description =
+    "Seconds without a detection after which an object is forgotten";
+  node_ptr_->declare_parameter("plugin/objects/forget_after", 1.0, descriptor);
+  forget_after_ = node_ptr_->get_parameter("plugin/objects/forget_after").as_double();
+
   tf_buffer_ = std::make_shared<tf2_ros::Buffer>(node_ptr_->get_clock());
   tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
@@ -210,7 +216,7 @@ void PluginObjects::run()
   std::vector<std::string> entities_to_remove;
   for (auto & entity : entities_objects_) {
     entity.second.remove();
-    if (!entity.second.checkTime(node_ptr_->get_clock()->now().seconds())) {
+    if (!entity.second.checkTime(node_ptr_->get_clock()->now().seconds(), forget_after_)) {
       // entities_to_remove.push_back(entity.first + "rdf:type " + entity.second.getEntityType());
       entities_to_remove.push_back(entity.first);
     } else {

@@ -150,12 +150,13 @@ void PluginObjects::depthSegmentationCallback(
 
     for (int v = 0; v < masked_depth.rows; ++v) {
       for (int u = 0; u < masked_depth.cols; ++u) {
-        uint16_t depth_value = masked_depth.at<uint16_t>(v, u);
+        // 32FC1 depth is in metres, 16UC1 in millimetres
+        float Z = (depth_in_meters) ?
+          masked_depth.at<float>(v, u) :
+          masked_depth.at<uint16_t>(v, u) * 0.001f;
 
         // Skip invalid depth value
-        if (depth_value == 0) {continue;}
-
-        float Z = (depth_in_meters) ? depth_value : (depth_value * 0.001f);
+        if (!(Z > 0.0f) || !std::isfinite(Z)) {continue;}
 
         // Compute 3D coordinates
         float X = (u + roi_x - cx_) * Z / fx_;

@@ -89,7 +89,9 @@ private:
   std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
 
   // camera info
-  bool camera_info_initialized_;
+  // must be initialised here: pluginlib uses the default constructor,
+  // which did not initialise it (garbage -> camera info never stored)
+  bool camera_info_initialized_{false};
   std::string camera_optical_frame_;
   double fx_;
   double fy_;

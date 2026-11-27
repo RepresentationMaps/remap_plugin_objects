@@ -2,8 +2,8 @@
 Changelog for package remap_plugin_objects
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.5.0 (2026-11-27)
+------------------
 * Back-project each depth image with the camera pose at its stamp
   The camera pose was the latest TF, not the one when the image was taken:
   while the head moves, every object is smeared along the motion and its

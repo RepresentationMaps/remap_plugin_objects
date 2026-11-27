@@ -2,8 +2,8 @@
 Changelog for package remap_plugin_objects
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.3.0 (2026-11-27)
+------------------
 * objects: forgetting timeout parameter (plugin/objects/forget_after)
   Objects were retracted 1 s after their last detection (Entity::checkTime's
   default): with depth/segmentation at ~1.5 Hz, or a busy executor, they

@@ -151,13 +151,19 @@ void PluginObjects::depthSegmentationCallback(
     depth_in_meters = true;
   }
 
+  // The camera pose when the image was taken: with the latest pose instead,
+  // a moving camera smears the objects along its motion (their boxes grow).
+  // Waits a little for the TF to catch up with the image; drops the frame
+  // if it does not.
   geometry_msgs::msg::TransformStamped transform_stamped;
   try {
     transform_stamped = tf_buffer_->lookupTransform(
-      "map", camera_optical_frame_, tf2::TimePointZero);
+      "map", camera_optical_frame_, rclcpp::Time(depth_image->header.stamp),
+      rclcpp::Duration::from_seconds(0.1));
   } catch (tf2::TransformException & ex) {
-    RCLCPP_ERROR(
-      node_ptr_->get_logger(), "Could not transform: %s", ex.what());
+    RCLCPP_WARN_THROTTLE(
+      node_ptr_->get_logger(), *node_ptr_->get_clock(), 5000,
+      "No camera pose at the image's stamp, skipping the frame: %s", ex.what());
     return;
   }
 

@@ -1,0 +1,56 @@
+# Detector label -> ontology class, for the reMap objects plugin
+# (parameter plugin/objects/class_map).
+#
+# Format: one `label: class` entry per line.
+#   - label: a detector label (class_id), e.g. `dining table`, `CerealBox`.
+#     Labels are matched as is, then normalised: case-insensitive, with
+#     spaces, `_` and `-` equivalent, and CamelCase split into words. So the
+#     key `cereal box` also matches `CerealBox`, `cereal_box`, `Cereal-Box`.
+#   - class: the class asserted in KnowledgeCore (`<object> rdf:type <class>`),
+#     as a prefixed name with one of KnowledgeCore's prefixes (oro:, dbr:,
+#     cyc:, foaf:, ...), e.g. `dbr:Table_(furniture)`. No spaces. Do NOT use
+#     full IRIs (`<https://...>`): KnowledgeCore's statement parser rejects
+#     them. Quote the class (it contains `:`).
+# A label which is not here gets an `oro:` CamelCase class ("dining table" ->
+# oro:DiningTable), with a warning (once per label).
+
+# COCO classes with an oro:cocoClass annotation in oro.owl
+apple: "dbr:Apple"
+banana: "dbr:Banana"
+bed: "dbr:Bed"
+book: "dbr:Book"
+bottle: "dbr:Bottle"
+cell phone: "dbr:Smartphone"
+# oro.owl declares Chair as http://dbpedia.org/resource/Chair (http, not
+# https like dbr:): dbr:Chair is not the oro.owl class until that is fixed
+chair: "dbr:Chair"
+clock: "dbr:Clock"
+couch: "dbr:Couch"
+cup: "dbr:Cup"
+dining table: "dbr:Table_(furniture)"
+fork: "dbr:Fork"
+keyboard: "dbr:Computer_keyboard"
+knife: "dbr:Knife"
+laptop: "dbr:Laptop"
+mouse: "dbr:Computer_mouse"
+orange: "dbr:Orange_(fruit)"
+person: "foaf:Person"
+potted plant: "dbr:Ornamental_plant"
+refrigerator: "dbr:Refrigerator"
+remote: "dbr:Remote_control"
+spoon: "dbr:Spoon"
+sports ball: "dbr:Ball"
+teddy bear: "dbr:Teddy_bear"
+tv: "dbr:Television"
+vase: "dbr:Vase"
+wine glass: "dbr:Glass_(drinkware)"
+
+# GodotSim labels (Apple, Banana, Book and Vase match the entries above)
+bowl: "dbr:Bowl"
+table: "dbr:Table_(furniture)"
+# not (yet) in oro.owl:
+cereal box: "oro:CerealBox"
+croissant: "dbr:Croissant"
+kiwi: "dbr:Kiwifruit"
+lemon: "dbr:Lemon"
+mug: "dbr:Mug"

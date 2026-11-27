@@ -14,6 +14,13 @@
 
 #include <cmath>
 
+#if __has_include(<ament_index_cpp/get_package_share_path.hpp>)
+#include <ament_index_cpp/get_package_share_path.hpp>
+#define REMAP_SHARE_DIR(pkg) ament_index_cpp::get_package_share_path(pkg).string()
+#else
+#include <ament_index_cpp/get_package_share_directory.hpp>
+#define REMAP_SHARE_DIR(pkg) ament_index_cpp::get_package_share_directory(pkg)
+#endif
 #include <rclcpp/version.h>
 
 #include "remap_plugin_objects/plugin_objects.hpp"
@@ -46,6 +53,31 @@ void PluginObjects::initialize()
   node_ptr_->declare_parameter("plugin/objects/forget_after", 1.0, descriptor);
   forget_after_ = node_ptr_->get_parameter("plugin/objects/forget_after").as_double();
 
+  descriptor.description =
+    "Path to the YAML map of detector labels to ontology classes "
+    "(empty: no map, every label gets an oro: CamelCase class)";
+  std::string default_class_map;
+  try {
+    default_class_map = REMAP_SHARE_DIR("remap_plugin_objects") + "/config/class_map.yaml";
+  } catch (const std::exception & e) {
+    RCLCPP_WARN(
+      node_ptr_->get_logger(), "No default class map: %s", e.what());
+  }
+  node_ptr_->declare_parameter("plugin/objects/class_map", default_class_map, descriptor);
+  const auto class_map_path =
+    node_ptr_->get_parameter("plugin/objects/class_map").as_string();
+  if (!class_map_path.empty()) {
+    try {
+      class_map_.loadFile(class_map_path);
+      RCLCPP_INFO(
+        node_ptr_->get_logger(), "Loaded %zu label -> class entries from %s",
+        class_map_.size(), class_map_path.c_str());
+    } catch (const std::exception & e) {
+      RCLCPP_ERROR(
+        node_ptr_->get_logger(), "Could not load the class map: %s", e.what());
+    }
+  }
+
   tf_buffer_ = std::make_shared<tf2_ros::Buffer>(node_ptr_->get_clock());
   tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
@@ -72,6 +104,18 @@ void PluginObjects::initialize()
     depth_image_sub_,
     segmentation_sub_);
   depth_seg_sync_->registerCallback(&PluginObjects::depthSegmentationCallback, this);
+}
+
+std::string PluginObjects::classOf(const std::string & label)
+{
+  bool first_unknown = false;
+  auto cls = class_map_.lookup(label, &first_unknown);
+  if (first_unknown) {
+    RCLCPP_WARN(
+      node_ptr_->get_logger(), "Label '%s' is not in the class map: using %s",
+      label.c_str(), cls.c_str());
+  }
+  return cls;
 }
 
 void PluginObjects::cameraInfoCallback(
@@ -182,8 +226,11 @@ void PluginObjects::depthSegmentationCallback(
     if (entities_objects_it == entities_objects_.end()) {
       // This is the first time we see this object;
       // we create a new entity
+      // the entity type is the ontology class: it is used both to add and
+      // to remove the rdf:type fact
+      const auto object_class = classOf(detection.results[0].hypothesis.class_id);
       entities_objects_[object_id] = remap::entity::Entity(
-        object_id, detection.results[0].hypothesis.class_id,
+        object_id, object_class,
         node_ptr_->get_clock()->now().seconds());
       entities_objects_[object_id].updateRemove_f(
         std::bind(
@@ -194,7 +241,7 @@ void PluginObjects::depthSegmentationCallback(
           &remap::map_handler::SemanticMapHandler::insertSemanticPoints,
           std::ref(*semantic_map_), rotated_points, std::placeholders::_1,
           std::ref(*regions_register_)));
-      new_facts.push_back(detection.id + " rdf:type " + detection.results[0].hypothesis.class_id);
+      new_facts.push_back(object_id + " rdf:type " + object_class);
     } else {
       // We update the time of the entity
       entities_objects_it->second.update_f(

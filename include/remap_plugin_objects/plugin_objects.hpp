@@ -39,6 +39,7 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <remap_entity/entity.hpp>
+#include <remap_plugin_objects/class_map.hpp>
 #include <remap_plugin_base/plugin_base.hpp>
 #include <remap_plugin_base/semantic_plugin.hpp>
 #include <remap_regions_register/regions_register.hpp>
@@ -93,6 +94,9 @@ private:
   // which did not initialise it (garbage -> camera info never stored)
   bool camera_info_initialized_{false};
   double forget_after_ = 10.0;
+  // detector label -> ontology class
+  ClassMap class_map_;
+  std::string classOf(const std::string & label);
   std::string camera_optical_frame_;
   double fx_;
   double fy_;

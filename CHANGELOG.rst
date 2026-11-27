@@ -2,6 +2,19 @@
 Changelog for package remap_plugin_objects
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* objects: map detector labels to ontology classes (plugin/objects/class_map)
+  The detector's class_id was asserted verbatim (`obj rdf:type apple` ->
+  oro:apple, matching nothing in oro; "dining table" broke the statement).
+  Labels are now looked up in a YAML label -> class map
+  (config/class_map.yaml, installed; e.g. `dining table:
+  "dbr:Table_(furniture)"`), as is then normalised (case, spaces/_/-,
+  CamelCase). Unknown labels get an oro: CamelCase class (oro:DiningTable),
+  with a warning once per label. The mapped class is used for both adding
+  and retracting the rdf:type fact.
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 0.3.0 (2026-11-27)
 ------------------
 * objects: forgetting timeout parameter (plugin/objects/forget_after)

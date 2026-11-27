@@ -2,8 +2,8 @@
 Changelog for package remap_plugin_objects
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.4.0 (2026-11-27)
+------------------
 * class_map: all 80 COCO classes, from oro 2.8's cocoClass annotations
   wine glass -> dbr:Wine_glass (dbr:Glass\_(drinkware) is deprecated in oro);
   dbr:Chair now matches oro's class (same https IRI as the other dbr: classes).

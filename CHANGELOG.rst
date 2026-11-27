@@ -2,6 +2,23 @@
 Changelog for package remap_plugin_objects
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* objects: forgetting timeout parameter (plugin/objects/forget_after)
+  Objects were retracted 1 s after their last detection (Entity::checkTime's
+  default): with depth/segmentation at ~1.5 Hz, or a busy executor, they
+  flapped in the KB. Default changed to 10.0 s.
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+* fix: camera info never stored (uninitialised flag); 32FC1 depth read as uint16
+  - camera_info_initialized\_ was only initialised by the two-argument
+  constructor, but pluginlib uses the default one: with a garbage 'true' the
+  intrinsics and the camera frame were never stored, and every frame failed
+  with lookupTransform("map", "").
+  - 32FC1 depth images (metres, e.g. from GodotSim) were read with
+  at<uint16_t>: read them as float, skip non-finite values.
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Séverin Lemaignan
+
 0.2.3 (2026-10-06)
 ------------------
 * compat lyrical and cleanup CMakeLists

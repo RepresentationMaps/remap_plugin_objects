@@ -4,6 +4,28 @@ Changelog for package remap_plugin_objects
 
 Forthcoming
 -----------
+* class_map: all 80 COCO classes, from oro 2.8's cocoClass annotations
+  wine glass -> dbr:Wine_glass (dbr:Glass\_(drinkware) is deprecated in oro);
+  dbr:Chair now matches oro's class (same https IRI as the other dbr: classes).
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+* objects: map detector labels to ontology classes (plugin/objects/class_map)
+  The detector's class_id was asserted verbatim: "apple" became oro:apple,
+  which matches nothing in oro, and "dining table" broke the statement.
+  - config/class_map.yaml (installed): `label: class` entries, e.g.
+  `dining table: "dbr:Table\_(furniture)"`; filled with the 27 COCO classes
+  annotated with oro:cocoClass in oro.owl, and the GodotSim labels.
+  - parameter plugin/objects/class_map: the map's path (default: the
+  installed file; empty: no map).
+  - lookup: exact label, then normalised (case-insensitive; spaces, _ and -
+  equivalent; CamelCase split). Unknown labels get an oro: CamelCase class
+  (oro:DiningTable), with a warning once per label.
+  - the mapped class is the entity type: used to add and to retract the
+  rdf:type fact.
+  - ClassMap is a small ROS-free library, with a gtest.
+  - README with the parameters.
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Séverin Lemaignan
+
 * objects: map detector labels to ontology classes (plugin/objects/class_map)
   The detector's class_id was asserted verbatim (`obj rdf:type apple` ->
   oro:apple, matching nothing in oro; "dining table" broke the statement).

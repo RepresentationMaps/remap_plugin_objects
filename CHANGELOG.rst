@@ -2,6 +2,17 @@
 Changelog for package remap_plugin_objects
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Back-project each depth image with the camera pose at its stamp
+  The camera pose was the latest TF, not the one when the image was taken:
+  while the head moves, every object is smeared along the motion and its
+  region grows (and spurious isOn/bounding-box relations follow). Look the
+  pose up at the image's stamp (waiting up to 100 ms for TF), and skip the
+  frame if it is not available.
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Séverin Lemaignan
+
 0.4.0 (2026-11-27)
 ------------------
 * class_map: all 80 COCO classes, from oro 2.8's cocoClass annotations
